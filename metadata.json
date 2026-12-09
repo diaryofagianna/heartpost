@@ -1,0 +1,6 @@
+{
+  "name": "Merry Christmas – Рождественское письмо",
+  "description": "Bilingual interactive Christmas envelope and holiday letter card in Russian and Vietnamese with hand-drawn illustrations and custom letter editor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
