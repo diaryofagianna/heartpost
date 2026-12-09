@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionBar } from './components/ActionBar';
 import { AmbientBackground } from './components/AmbientBackground';
 import { ExportLetterSheet } from './components/ExportLetterSheet';
@@ -6,6 +6,10 @@ import { EnvelopeStage } from './components/EnvelopeStage';
 import { MagicWandCursor } from './components/MagicWandCursor';
 import { Snowfall } from './components/Snowfall';
 import { TopBar } from './components/TopBar';
+
+const ShareModal = lazy(() =>
+  import('./components/ShareModal').then((mod) => ({ default: mod.ShareModal }))
+);
 import { SAMPLE_LETTERS, UI_COPY } from './data/christmasContent';
 import type { EnvelopeState, Lang, LetterData } from './types/christmas';
 import { renderLetterPngBlob } from './utils/exportLetterImage';
@@ -18,8 +22,10 @@ import {
   parseStoredLang,
   parseStoredLetter,
   tryPersistLang,
+  tryPersistLetter,
   type ScrollEdgeState,
 } from './utils/letterLogic';
+import { decodeSharedLetter, extractShareQuery } from './utils/shareLogic';
 import {
   getWaxSealPhase,
   WAX_SEAL_TIMINGS,
@@ -49,10 +55,27 @@ function readLetterForLang(lang: Lang): LetterData {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>(() => readInitialLang());
-  const [letter, setLetter] = useState<LetterData>(() =>
-    readLetterForLang(readInitialLang())
+  const initialShare = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { token: null, modeReadOnly: false, paramLang: null };
+    }
+    return extractShareQuery(window.location.search, window.location.hash);
+  }, []);
+
+  const [lang, setLang] = useState<Lang>(
+    () => initialShare.paramLang ?? readInitialLang()
   );
+  const [letter, setLetter] = useState<LetterData>(() => {
+    const startLang = initialShare.paramLang ?? readInitialLang();
+    return initialShare.modeReadOnly
+      ? SAMPLE_LETTERS[startLang]
+      : readLetterForLang(startLang);
+  });
+  const [isSharedRecipient, setIsSharedRecipient] = useState<boolean>(
+    () => initialShare.modeReadOnly
+  );
+  const [isPreviewReadOnly, setIsPreviewReadOnly] = useState(false);
+  const [isShareOpen, setIsShareOpen] = useState(false);
   const [envelopeState, setEnvelopeState] = useState<EnvelopeState>('closed');
   const [isOpen, setIsOpen] = useState(false);
   const [isFront, setIsFront] = useState(false);
@@ -67,6 +90,8 @@ export default function App() {
   const [isExportingImage, setIsExportingImage] = useState(false);
   const [waxAction, setWaxAction] = useState<WaxAction>('none');
   const [announcement, setAnnouncement] = useState('');
+
+  const isReadOnly = isSharedRecipient || isPreviewReadOnly;
 
   const stageRef = useRef<HTMLElement | null>(null);
   const slotRef = useRef<HTMLDivElement | null>(null);
@@ -263,7 +288,9 @@ export default function App() {
 
   const handleSelectLang = useCallback(
     async (nextLang: Lang) => {
-      if (nextLang === lang || busyRef.current || flippingRef.current) return;
+      if (isReadOnly || nextLang === lang || busyRef.current || flippingRef.current) {
+        return;
+      }
       if (stateRef.current === 'reading') {
         await closeEnvelope();
       }
@@ -272,8 +299,62 @@ export default function App() {
       announce(UI_COPY[nextLang].langChangedStatus);
       tryPersistLang(window.localStorage, nextLang);
     },
-    [announce, closeEnvelope, lang]
+    [announce, closeEnvelope, isReadOnly, lang]
   );
+
+  const handleApplyShareDraft = useCallback(
+    (nextLetter: LetterData) => {
+      if (isReadOnly) return;
+      setLetter(nextLetter);
+      const persisted = tryPersistLetter(window.localStorage, lang, nextLetter);
+      announce(
+        persisted
+          ? UI_COPY[lang].letterSavedStatus
+          : UI_COPY[lang].letterSavedSessionOnlyStatus
+      );
+    },
+    [announce, isReadOnly, lang]
+  );
+
+  const handleResetShareSample = useCallback(() => {
+    if (isReadOnly) return;
+    const sample = SAMPLE_LETTERS[lang];
+    setLetter(sample);
+    tryPersistLetter(window.localStorage, lang, sample);
+    announce(UI_COPY[lang].resetAppliedStatus);
+  }, [announce, isReadOnly, lang]);
+
+  const handlePreviewReadOnly = useCallback(
+    (previewLetter: LetterData) => {
+      if (isSharedRecipient) return;
+      setLetter(previewLetter);
+      tryPersistLetter(window.localStorage, lang, previewLetter);
+      setIsShareOpen(false);
+      setIsPreviewReadOnly(true);
+    },
+    [isSharedRecipient, lang]
+  );
+
+  useEffect(() => {
+    if (!initialShare.token) return;
+    let cancelled = false;
+    void decodeSharedLetter(initialShare.token).then((decoded) => {
+      if (cancelled) return;
+      if (decoded) {
+        setLang(decoded.lang);
+        setLetter(decoded.letter);
+        setIsSharedRecipient(true);
+      } else if (new URLSearchParams(window.location.search).get('mode') !== 'read') {
+        setIsSharedRecipient(false);
+        const fallbackLang = initialShare.paramLang ?? readInitialLang();
+        setLang(fallbackLang);
+        setLetter(readLetterForLang(fallbackLang));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialShare]);
 
   const handleExportImage = useCallback(async () => {
     if (exportingRef.current) return;
@@ -422,12 +503,12 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || isShareOpen) return;
       void closeEnvelope();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [closeEnvelope]);
+  }, [closeEnvelope, isShareOpen]);
 
   const copy = UI_COPY[lang];
   const waxPhase = getWaxSealPhase(envelopeState, isOpen, waxAction);
@@ -472,9 +553,16 @@ export default function App() {
       <TopBar
         lang={lang}
         copy={copy}
+        isReadOnly={isReadOnly}
+        isPreviewReadOnly={isPreviewReadOnly}
+        inert={isShareOpen}
         onSelectLang={(nextLang) => {
           void handleSelectLang(nextLang);
         }}
+        onOpenShare={() => {
+          if (!isReadOnly) setIsShareOpen(true);
+        }}
+        onExitPreview={() => setIsPreviewReadOnly(false)}
       />
 
       <EnvelopeStage
@@ -485,6 +573,7 @@ export default function App() {
         isZoomed={isZoomed}
         isTextFace={isTextFace}
         isTurning={isTurning}
+        inert={isShareOpen}
         scrollEdge={scrollEdge}
         letter={letter}
         copy={copy}
@@ -512,6 +601,7 @@ export default function App() {
       <ActionBar
         visible={envelopeState === 'reading'}
         isTextFace={isTextFace}
+        inert={isShareOpen}
         copy={copy}
         closeButtonRef={closeButtonRef}
         onFlip={() => {
@@ -526,6 +616,22 @@ export default function App() {
         }}
         onExportPdf={handleExportPdf}
       />
+
+      {!isReadOnly && isShareOpen ? (
+        <Suspense fallback={null}>
+          <ShareModal
+            open={isShareOpen}
+            lang={lang}
+            letter={letter}
+            copy={copy}
+            onClose={() => setIsShareOpen(false)}
+            onApplyDraft={handleApplyShareDraft}
+            onResetSample={handleResetShareSample}
+            onPreviewReadOnly={handlePreviewReadOnly}
+            onAnnounce={announce}
+          />
+        </Suspense>
+      ) : null}
 
       <div
         className="sr-only"

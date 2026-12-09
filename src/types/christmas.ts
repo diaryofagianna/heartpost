@@ -66,6 +66,27 @@ export interface UiCopy {
   dismissNoticeAria: string;
   langChangedStatus: string;
   resetAppliedStatus: string;
+  shareBtn: string;
+  shareBtnAria: string;
+  shareModalTitle: string;
+  shareModalCloseAria: string;
+  shareLinkLabel: string;
+  copyLink: string;
+  copiedLink: string;
+  copyFailedStatus: string;
+  qrTitle: string;
+  qrCaption: string;
+  downloadQr: string;
+  qrDownloadedStatus: string;
+  socialTitle: string;
+  nativeShare: string;
+  applyDraft: string;
+  readOnlyLabel: string;
+  previewReadOnly: string;
+  exitPreview: string;
+  shareCustomHint: string;
+  shareSampleHint: string;
+  shareBodyRequired: string;
 }
 
 export type LetterBlock =

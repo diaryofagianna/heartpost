@@ -282,3 +282,46 @@ test('runs animations and magic wand cursor under normal motion preferences and 
   await expect(page.locator('.ce-tw-caret')).toHaveCount(0);
 });
 
+test('creates a private share link with QR code and opens in recipient read-only mode', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Tiếng Việt (VN)' }).click();
+  await page.getByRole('button', { name: /Chia sẻ/i }).click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('textbox').nth(1).fill('Gửi người thương,');
+  await dialog.locator('textarea').fill('Giáng Sinh bình an và ấm áp nhé!\n\n[img:hug]');
+
+  const shareUrlInput = dialog.locator('#ce-share-url');
+  await expect(shareUrlInput).toHaveValue(/\?l=(z1|u1)\./);
+
+  const qrImage = dialog.getByRole('img', { name: 'Mã QR mở thiệp' });
+  await expect(qrImage).toBeVisible();
+  await expect(qrImage).toHaveAttribute('src', /^data:image\/png;base64,/);
+
+  await expect(dialog.getByRole('link', { name: 'Facebook' })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.facebook\.com\/sharer\/sharer\.php\?u=/
+  );
+  await expect(dialog.getByRole('link', { name: 'Telegram' })).toHaveAttribute(
+    'href',
+    /^https:\/\/t\.me\/share\/url\?url=/
+  );
+
+  const privateUrl = await shareUrlInput.inputValue();
+  await page.goto(privateUrl);
+
+  // Recipient read-only mode hides compose/share and language switcher controls
+  await expect(page.getByRole('button', { name: /Chia sẻ/i })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Русский (RU)' })).toHaveCount(0);
+  await expect(page.getByText('Thư riêng · Chỉ đọc')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Mở phong bì' }).click();
+  await page.getByRole('button', { name: 'Đọc thư', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Nội dung thư Giáng sinh' })).toContainText(
+    'Giáng Sinh bình an và ấm áp nhé!'
+  );
+});
+
