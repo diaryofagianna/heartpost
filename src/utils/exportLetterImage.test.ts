@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { getExportTypography, wrapTextLines } from './letterLogic.ts';
+import {
+  computeSafeExportCanvasSize,
+  getExportTypography,
+  wrapTextLines,
+} from './letterLogic.ts';
 
 describe('wrapTextLines', () => {
   const fixedCharWidth = (text: string) => text.length * 10;
@@ -46,5 +50,19 @@ describe('getExportTypography', () => {
     assert.equal(ru.effectiveLang, 'ru');
     assert.match(ru.titleFont, /Marck Script/);
     assert.match(ru.bodyFont, /Patrick Hand/);
+  });
+});
+
+describe('computeSafeExportCanvasSize', () => {
+  it('keeps normal-sized exports unscaled and downscales ultra-tall exports safely within browser pixel limits', () => {
+    assert.deepEqual(computeSafeExportCanvasSize(1160, 3600), {
+      width: 1160,
+      height: 3600,
+      scale: 1,
+    });
+
+    const oversized = computeSafeExportCanvasSize(1160, 20000);
+    assert.ok(oversized.scale < 1);
+    assert.ok(oversized.width * oversized.height <= 15_500_000);
   });
 });

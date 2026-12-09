@@ -1,4 +1,9 @@
-import { WAX_SEAL_ANCHOR, type WaxSealPhase } from '../utils/waxSealLogic';
+import type { CSSProperties } from 'react';
+import {
+  WAX_SEAL_ANCHOR,
+  WAX_SEAL_PARTICLES,
+  type WaxSealPhase,
+} from '../utils/waxSealLogic';
 
 interface WaxSealProps {
   phase: WaxSealPhase;
@@ -154,6 +159,8 @@ export function WaxSeal({ phase }: WaxSealProps) {
             </svg>
           </div>
 
+          <div className="ce-wax-crack-bloom" />
+
           <svg viewBox="0 0 100 100" className="ce-wax-cracks">
             <path
               className="ce-wax-crack-glow"
@@ -163,16 +170,30 @@ export function WaxSeal({ phase }: WaxSealProps) {
               className="ce-wax-crack-line"
               d="M54 8 L48 34 L55 54 L44 76 L51 94"
             />
-            <path className="ce-wax-crack-branch" d="M48 34 L28 24" />
-            <path className="ce-wax-crack-branch" d="M55 54 L76 46" />
+            <path className="ce-wax-crack-branch" d="M48 34 L29 24" />
+            <path className="ce-wax-crack-branch" d="M55 54 L75 46" />
+            <path className="ce-wax-crack-branch" d="M46 69 L31 76" />
           </svg>
 
-          <span className="ce-wax-fleck ce-wf-1" />
-          <span className="ce-wax-fleck ce-wf-2" />
-          <span className="ce-wax-fleck ce-wf-3" />
-          <span className="ce-wax-fleck ce-wf-4" />
-          <span className="ce-wax-fleck ce-wf-5" />
-          <span className="ce-wax-fleck ce-wf-6" />
+          {WAX_SEAL_PARTICLES.map((particle) => (
+            <span
+              key={particle.id}
+              className={`ce-wax-particle is-${particle.kind}`}
+              style={
+                {
+                  '--wx': `${particle.xPct}%`,
+                  '--wy': `${particle.yPct}%`,
+                  '--wdx': `${particle.dxPct * 3.2}%`,
+                  '--wdy': `${particle.dyPct * 3.2}%`,
+                  '--wrot': `${particle.rotDeg}deg`,
+                  '--wsize': `${particle.sizePct}%`,
+                  '--wdelay': `${particle.delayMs}ms`,
+                  '--wdur': `${particle.durationMs}ms`,
+                  '--wcolor': particle.color,
+                } as CSSProperties
+              }
+            />
+          ))}
         </div>
       ) : null}
 

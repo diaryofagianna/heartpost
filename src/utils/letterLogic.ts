@@ -352,6 +352,29 @@ export interface ExportTypography {
   fromFont: string;
 }
 
+export interface ExportImageLayoutMetrics {
+  width: number;
+  height: number;
+  scale: number;
+}
+
+export function computeSafeExportCanvasSize(
+  targetWidth: number,
+  targetHeight: number,
+  maxPixels = 15_500_000
+): ExportImageLayoutMetrics {
+  const area = targetWidth * targetHeight;
+  if (area <= maxPixels) {
+    return { width: targetWidth, height: targetHeight, scale: 1 };
+  }
+  const scale = Math.sqrt(maxPixels / area);
+  return {
+    width: Math.max(1, Math.floor(targetWidth * scale)),
+    height: Math.max(1, Math.floor(targetHeight * scale)),
+    scale,
+  };
+}
+
 export function getExportTypography(
   lang: Lang,
   letterBody: string
@@ -360,18 +383,18 @@ export function getExportTypography(
   if (effectiveLang === 'vi') {
     return {
       effectiveLang,
-      titleFont: 'italic 600 44px "Cormorant Garamond", Georgia, serif',
-      toFont: '600 25px "Cormorant Garamond", Georgia, serif',
-      bodyFont: '500 24px "Cormorant Garamond", Georgia, serif',
-      fromFont: 'italic 600 28px "Cormorant Garamond", Georgia, serif',
+      titleFont: 'italic 600 48px "Cormorant Garamond", Georgia, serif',
+      toFont: '600 28px "Cormorant Garamond", Georgia, serif',
+      bodyFont: '500 26px "Cormorant Garamond", Georgia, serif',
+      fromFont: 'italic 600 32px "Cormorant Garamond", Georgia, serif',
     };
   }
   return {
     effectiveLang,
-    titleFont: '400 44px "Marck Script", "Dancing Script", Georgia, serif',
-    toFont: '400 26px "Patrick Hand", "Caveat", "Segoe UI", sans-serif',
-    bodyFont: '400 23px "Patrick Hand", "Caveat", "Segoe UI", sans-serif',
-    fromFont: '400 29px "Marck Script", "Dancing Script", Georgia, serif',
+    titleFont: '400 50px "Marck Script", "Dancing Script", Georgia, serif',
+    toFont: '400 30px "Patrick Hand", "Caveat", "Segoe UI", sans-serif',
+    bodyFont: '400 27px "Patrick Hand", "Caveat", "Segoe UI", sans-serif',
+    fromFont: '400 34px "Marck Script", "Dancing Script", Georgia, serif',
   };
 }
 

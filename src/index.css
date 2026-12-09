@@ -368,11 +368,14 @@
   height: 36px;
   margin: 6px auto 0;
   background: var(--bow) center / contain no-repeat;
-  transition: opacity 0.4s ease;
+  transition:
+    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ce-stage:not(.is-closed) .ce-hint::after {
   opacity: 0;
+  transform: translateY(-4px) scale(0.92);
 }
 
 .ce-env {
@@ -380,7 +383,7 @@
   inset: 0;
   z-index: 2;
   mix-blend-mode: multiply;
-  transition: transform 0.5s ease-out;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 
@@ -406,19 +409,21 @@
   height: 100%;
   object-fit: contain;
   mix-blend-mode: multiply;
-  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.5, 0, 0.25, 1);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.88s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
   user-select: none;
 }
 
 .ce-sc-o {
   opacity: 0;
-  transform: scale(0.94);
+  transform: scale(0.955) translateY(4px);
 }
 
 .is-open .ce-sc-c {
   opacity: 0;
-  transform: scale(1.04);
+  transform: scale(1.028) translateY(-2px);
 }
 
 .is-open .ce-sc-o {
@@ -493,7 +498,7 @@
 }
 
 .ce-wax-paper-mask-fade {
-  animation: ce-wax-mask-fade 0.58s ease-out forwards;
+  animation: ce-wax-mask-fade 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .ce-wax-seal-flow .ce-wax-paper-mask {
@@ -505,17 +510,33 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  filter: drop-shadow(0 3px 6px rgba(42, 30, 20, 0.24));
+  filter: drop-shadow(0 3px 6px rgba(42, 30, 20, 0.2));
 }
 
 .ce-wax-half-left {
-  transform-origin: 35% 55%;
-  animation: ce-wax-split-left 0.6s cubic-bezier(0.22, 0.8, 0.32, 1) forwards;
+  transform-origin: 36% 54%;
+  animation: ce-wax-split-left 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .ce-wax-half-right {
-  transform-origin: 65% 55%;
-  animation: ce-wax-split-right 0.6s cubic-bezier(0.22, 0.8, 0.32, 1) forwards;
+  transform-origin: 64% 54%;
+  animation: ce-wax-split-right 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ce-wax-crack-bloom {
+  position: absolute;
+  inset: -6%;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 198, 0.65) 0%,
+    rgba(250, 210, 130, 0.24) 45%,
+    transparent 74%
+  );
+  opacity: 0;
+  animation: ce-wax-crack-bloom 0.64s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .ce-wax-cracks {
@@ -527,95 +548,66 @@
 
 .ce-wax-crack-line {
   fill: none;
-  stroke: #1c1910;
-  stroke-width: 3;
+  stroke: #262115;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 120;
   stroke-dashoffset: 120;
-  animation: ce-wax-crack-draw 0.6s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+  animation: ce-wax-crack-draw 0.66s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .ce-wax-crack-glow {
   fill: none;
-  stroke: rgba(255, 232, 178, 0.78);
-  stroke-width: 5.5;
+  stroke: rgba(255, 238, 192, 0.82);
+  stroke-width: 4.4;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 120;
   stroke-dashoffset: 120;
-  animation: ce-wax-crack-draw 0.6s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+  animation: ce-wax-crack-draw 0.66s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .ce-wax-crack-branch {
   fill: none;
-  stroke: #242115;
-  stroke-width: 2;
+  stroke: #2f2a1b;
+  stroke-width: 1.4;
   stroke-linecap: round;
   stroke-dasharray: 45;
   stroke-dashoffset: 45;
-  animation: ce-wax-branch-draw 0.6s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+  animation: ce-wax-branch-draw 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.ce-wax-fleck {
+.ce-wax-particle {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 10%;
-  height: 10%;
-  border-radius: 44% 56% 52% 48%;
-  background: #6f8849;
-  border: 1px solid #222614;
+  left: var(--wx, 50%);
+  top: var(--wy, 50%);
+  width: var(--wsize, 3%);
+  height: var(--wsize, 3%);
+  background: var(--wcolor, #7c9852);
   z-index: 4;
   opacity: 0;
-  animation: ce-wax-fleck-pop 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: ce-wax-particle-drift var(--wdur, 600ms) cubic-bezier(0.16, 1, 0.3, 1) var(--wdelay, 60ms) forwards;
 }
 
-.ce-wf-1 {
-  --fx: -95%;
-  --fy: -78%;
-  --fr: -36deg;
+.ce-wax-particle.is-chip {
+  border-radius: 38% 62% 46% 54% / 56% 42% 58% 44%;
+  box-shadow: 0 1px 2px rgba(34, 38, 20, 0.22);
 }
 
-.ce-wf-2 {
-  --fx: 105%;
-  --fy: -64%;
-  --fr: 42deg;
-  background: #8ea862;
+.ce-wax-particle.is-dust {
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 236, 184, 0.72);
+  animation-name: ce-wax-dust-float;
 }
 
-.ce-wf-3 {
-  --fx: -115%;
-  --fy: 35%;
-  --fr: -55deg;
-  width: 8%;
-  height: 8%;
-}
-
-.ce-wf-4 {
-  --fx: 112%;
-  --fy: 44%;
-  --fr: 64deg;
-  width: 8%;
-  height: 8%;
-  background: #f5dfb0;
-}
-
-.ce-wf-5 {
-  --fx: -42%;
-  --fy: 112%;
-  --fr: -24deg;
-  width: 7%;
-  height: 7%;
-}
-
-.ce-wf-6 {
-  --fx: 54%;
-  --fy: -108%;
-  --fr: 30deg;
-  width: 7%;
-  height: 7%;
-  background: #f5dfb0;
+.ce-wax-particle.is-sliver {
+  width: calc(var(--wsize, 4%) * 0.36);
+  height: calc(var(--wsize, 4%) * 1.15);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(34, 38, 20, 0.16);
 }
 
 .ce-wax-molten {
@@ -730,17 +722,17 @@
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
-  28% {
+  26% {
     opacity: 1;
-    transform: translate3d(-1%, 0, 0) scale(1.04) rotate(-1.5deg);
+    transform: translate3d(-2%, -1%, 0) scale(1.02) rotate(-1.5deg);
   }
-  48% {
-    opacity: 1;
-    transform: translate3d(-4%, -2%, 0) scale(1.06) rotate(-4deg);
+  56% {
+    opacity: 0.92;
+    transform: translate3d(-11%, -6%, 0) scale(0.97) rotate(-5.5deg);
   }
   100% {
     opacity: 0;
-    transform: translate3d(-34%, -22%, 0) scale(0.82) rotate(-18deg);
+    transform: translate3d(-26%, -14%, 0) scale(0.86) rotate(-11deg);
   }
 }
 
@@ -749,34 +741,76 @@
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   }
-  28% {
+  26% {
     opacity: 1;
-    transform: translate3d(1%, 0, 0) scale(1.04) rotate(1.5deg);
+    transform: translate3d(2%, -1%, 0) scale(1.02) rotate(1.5deg);
   }
-  48% {
-    opacity: 1;
-    transform: translate3d(4%, -2%, 0) scale(1.06) rotate(4deg);
+  56% {
+    opacity: 0.92;
+    transform: translate3d(11%, 4%, 0) scale(0.97) rotate(6deg);
   }
   100% {
     opacity: 0;
-    transform: translate3d(34%, 14%, 0) scale(0.82) rotate(19deg);
+    transform: translate3d(26%, 9%, 0) scale(0.86) rotate(12deg);
   }
 }
 
-@keyframes ce-wax-fleck-pop {
-  0%,
-  40% {
+@keyframes ce-wax-crack-bloom {
+  0% {
     opacity: 0;
-    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.3) rotate(0deg);
+    transform: scale(0.55);
   }
-  56% {
-    opacity: 1;
-    transform: translate(-50%, -50%) translate3d(calc(var(--fx) * 0.65), calc(var(--fy) * 0.65), 0)
-      scale(1.08) rotate(calc(var(--fr) * 0.6));
+  32% {
+    opacity: 0.62;
+    transform: scale(0.98);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) translate3d(var(--fx), var(--fy), 0) scale(0.45) rotate(var(--fr));
+    transform: scale(1.32);
+  }
+}
+
+@keyframes ce-wax-particle-drift {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.35) rotate(0deg);
+  }
+  20% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) translate3d(calc(var(--wdx) * 0.36), calc(var(--wdy) * 0.36), 0)
+      scale(1.02) rotate(calc(var(--wrot) * 0.35));
+  }
+  68% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) translate3d(calc(var(--wdx) * 0.82), calc(var(--wdy) * 0.82 + 4%), 0)
+      scale(0.82) rotate(calc(var(--wrot) * 0.82));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(var(--wdx), calc(var(--wdy) + 12%), 0)
+      scale(0.38) rotate(var(--wrot));
+  }
+}
+
+@keyframes ce-wax-dust-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.3);
+  }
+  24% {
+    opacity: 0.88;
+    transform: translate(-50%, -50%) translate3d(calc(var(--wdx) * 0.35), calc(var(--wdy) * 0.35), 0)
+      scale(1.1);
+  }
+  72% {
+    opacity: 0.42;
+    transform: translate(-50%, -50%) translate3d(calc(var(--wdx) * 0.85), calc(var(--wdy) * 0.85 - 6%), 0)
+      scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(var(--wdx), calc(var(--wdy) - 10%), 0)
+      scale(0.2);
   }
 }
 
@@ -921,7 +955,7 @@
   z-index: 1;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   container-type: inline-size;
   text-align: center;
@@ -937,14 +971,16 @@
 
 .ce-pv > * {
   opacity: 0;
-  transform: translateY(3px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transform: translateY(8px) scale(0.985);
+  transition:
+    opacity 0.54s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.58s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .is-open .ce-pv > * {
   opacity: 1;
   transform: none;
-  transition-delay: calc(0.25s + var(--i, 0) * 0.12s);
+  transition-delay: calc(0.22s + var(--i, 0) * 0.1s);
 }
 
 .ce-pv-t {
@@ -980,7 +1016,7 @@
   background: rgba(250, 240, 220, 0.9);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.7s ease;
+  transition: opacity 0.86s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .is-reading .ce-veil {
@@ -997,8 +1033,10 @@
   z-index: 2;
   opacity: 0;
   transform-origin: 50% 100%;
-  transform: scale(0.5);
-  transition: transform 0.75s cubic-bezier(0.4, 0.1, 0.2, 1), opacity 0.5s ease;
+  transform: translate3d(0, 14px, 0) scale(0.52);
+  transition:
+    transform 0.88s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--ink);
   container-type: inline-size;
   pointer-events: none;
@@ -1011,8 +1049,10 @@
 }
 
 .is-reading .ce-letter {
-  transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, 1.4));
-  transition-duration: 0.75s, 0.4s;
+  transform: translate3d(var(--dx, 0px), var(--dy, 0px), 0) scale(var(--s, 1.4));
+  transition:
+    transform 0.88s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ce-lace {
@@ -1501,7 +1541,7 @@ html:lang(vi) .ce-panel h2 {
   }
 }
 
-/* Full-letter export canvas, kept outside the viewport until PNG/PDF export. */
+/* Full-letter export sheet for PDF / print output. */
 .ce-export-sheet {
   position: fixed;
   left: -12000px;
@@ -1513,10 +1553,14 @@ html:lang(vi) .ce-panel h2 {
   border: 2px solid #dfcba8;
   border-radius: 24px;
   background: #fff8e8;
-  color: #4a3b36;
-  font-family: Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  font-family: "Patrick Hand", "Caveat", "Segoe UI", system-ui, sans-serif;
   font-size: 22px;
-  line-height: 1.58;
+  line-height: 1.54;
+}
+.ce-export-sheet:lang(vi) {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
 }
 .ce-export-ornament {
   display: flex;
@@ -1531,20 +1575,26 @@ html:lang(vi) .ce-panel h2 {
 }
 .ce-export-title {
   margin: 0 auto 24px;
-  color: #c4473d;
+  color: var(--rib);
   text-align: center;
-  font: italic 600 42px / 1.2 Georgia, "Times New Roman", serif;
+  font: 400 44px / 1.18 "Marck Script", "Dancing Script", cursive;
   text-wrap: balance;
+}
+.ce-export-sheet:lang(vi) .ce-export-title {
+  font: italic 600 42px / 1.18 "Cormorant Garamond", Georgia, serif;
 }
 .ce-export-to {
   margin: 0 0 22px;
-  color: #6e4b3c;
-  font-size: 1.04em;
+  color: var(--ink);
+  font-size: 1.08em;
   white-space: pre-line;
+}
+.ce-export-sheet:lang(vi) .ce-export-to {
+  font-weight: 600;
 }
 .ce-export-body p {
   margin: 0 0 0.82em;
-  line-height: 1.62;
+  line-height: 1.56;
   white-space: pre-line;
 }
 .ce-export-body .ce-export-art {
@@ -1555,23 +1605,25 @@ html:lang(vi) .ce-panel h2 {
   height: auto;
   margin: 32px auto 38px;
   object-fit: contain;
+  mix-blend-mode: multiply;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 .ce-export-from {
   margin: 34px 0 0;
-  color: #c4473d;
-  font-size: 1.05em;
-  font-style: italic;
-  line-height: 1.45;
+  color: var(--rib-solid);
+  font: 400 1.25em / 1.35 "Marck Script", "Dancing Script", cursive;
   text-align: right;
   white-space: pre-line;
   break-inside: avoid;
   page-break-inside: avoid;
 }
+.ce-export-sheet:lang(vi) .ce-export-from {
+  font: italic 600 1.2em / 1.35 "Cormorant Garamond", Georgia, serif;
+}
 .ce-export-footer {
   margin-top: 34px;
-  color: #c4473d;
+  color: var(--rib);
   font-size: 30px;
   line-height: 1;
   text-align: center;

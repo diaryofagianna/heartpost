@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { ART_ASSETS, SCENE_IMAGES } from '../data/christmasContent';
 import type { Lang, LetterData } from '../types/christmas';
-import { parseLetterBody } from '../utils/letterLogic';
+import { detectLetterLang, parseLetterBody } from '../utils/letterLogic';
 
 interface ExportLetterSheetProps {
   letter: LetterData;
@@ -13,12 +13,13 @@ export const ExportLetterSheet = forwardRef<
   ExportLetterSheetProps
 >(function ExportLetterSheet({ letter, lang }, ref) {
   const blocks = parseLetterBody(letter.body);
+  const letterLang = detectLetterLang(letter.body);
 
   return (
     <div
       ref={ref}
       className="ce-export-sheet"
-      lang={lang}
+      lang={letterLang}
       aria-hidden="true"
       inert
       data-testid="export-letter-sheet"

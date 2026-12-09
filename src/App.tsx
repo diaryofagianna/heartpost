@@ -8,7 +8,7 @@ import { Snowfall } from './components/Snowfall';
 import { TopBar } from './components/TopBar';
 import { SAMPLE_LETTERS, UI_COPY } from './data/christmasContent';
 import type { EnvelopeState, Lang, LetterData } from './types/christmas';
-import { toBlob } from 'html-to-image';
+import { renderLetterPngBlob } from './utils/exportLetterImage';
 import {
   computeCardScaleMetrics,
   computeEnvelopeTilt,
@@ -279,56 +279,8 @@ export default function App() {
     if (exportingRef.current) return;
     exportingRef.current = true;
     setIsExportingImage(true);
-    let captureHost: HTMLDivElement | null = null;
     try {
-      if (document.fonts?.ready) await document.fonts.ready;
-
-      // html-to-image captures the element's computed layout. The live sheet is
-      // intentionally positioned far offscreen, so render a visible clone in a
-      // temporary, isolated host before taking the screenshot.
-      captureHost = document.createElement('div');
-      Object.assign(captureHost.style, {
-        position: 'fixed',
-        inset: '0 auto auto 0',
-        width: '860px',
-        zIndex: '-1',
-        pointerEvents: 'none',
-        background: '#fff8e8',
-      });
-      const exportNode = exportSheetRef.current;
-      if (!exportNode) {
-        throw new Error('Letter export sheet is not available.');
-      }
-      const captureNode = exportNode.cloneNode(true) as HTMLDivElement;
-      Object.assign(captureNode.style, {
-        position: 'relative',
-        left: '0',
-        top: '0',
-        zIndex: 'auto',
-        margin: '0',
-      });
-      captureHost.appendChild(captureNode);
-      document.body.appendChild(captureHost);
-
-      const images = Array.from(captureNode.querySelectorAll('img'));
-      await Promise.all(
-        images.map(async (image) => {
-          if (!image.complete) {
-            await new Promise<void>((resolve) => {
-              image.addEventListener('load', () => resolve(), { once: true });
-              image.addEventListener('error', () => resolve(), { once: true });
-            });
-          }
-          await image.decode().catch(() => undefined);
-        })
-      );
-
-      const imageBlob = await toBlob(captureNode, {
-        backgroundColor: '#fff8e8',
-        pixelRatio: 2,
-        skipFonts: true,
-      });
-      if (!imageBlob) throw new Error('Image export returned an empty result.');
+      const imageBlob = await renderLetterPngBlob(letter, lang);
 
       const objectUrl = URL.createObjectURL(imageBlob);
       const downloadLink = document.createElement('a');
@@ -342,11 +294,10 @@ export default function App() {
     } catch {
       announce(UI_COPY[lang].imageExportFailedStatus);
     } finally {
-      captureHost?.remove();
       exportingRef.current = false;
       setIsExportingImage(false);
     }
-  }, [announce, lang]);
+  }, [announce, lang, letter]);
 
   const handleExportPdf = useCallback(() => {
     window.print();
