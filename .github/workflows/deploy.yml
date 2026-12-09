@@ -39,6 +39,8 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run production browser tests
+        env:
+          GITHUB_PAGES: 'true'
         run: npm run test:e2e
 
       - name: Verify Pages output

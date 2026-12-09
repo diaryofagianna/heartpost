@@ -27,6 +27,9 @@ export default defineConfig({
     ? {
         webServer: {
           command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+          env: {
+            GITHUB_PAGES: 'true',
+          },
           url: 'http://127.0.0.1:4173/heartpost/',
           reuseExistingServer: !isCI,
           timeout: 30_000,
