@@ -58,10 +58,13 @@ async function compressDeflateRaw(bytes: Uint8Array): Promise<Uint8Array | null>
   if (typeof CompressionStream === 'undefined') return null;
   try {
     const stream = new CompressionStream('deflate-raw');
+    const bufferPromise = new Response(stream.readable).arrayBuffer();
     const writer = stream.writable.getWriter();
-    await writer.write(new Uint8Array(bytes));
-    await writer.close();
-    const buffer = await new Response(stream.readable).arrayBuffer();
+    const writePromise = (async () => {
+      await writer.write(new Uint8Array(bytes));
+      await writer.close();
+    })();
+    const [, buffer] = await Promise.all([writePromise, bufferPromise]);
     return new Uint8Array(buffer);
   } catch {
     return null;
@@ -77,23 +80,39 @@ async function decompressDeflateRawBounded(
   }
   const stream = new DecompressionStream('deflate-raw');
   const writer = stream.writable.getWriter();
-  await writer.write(new Uint8Array(bytes));
-  await writer.close();
-
   const reader = stream.readable.getReader();
+
+  let abortedForLimit = false;
+  const writePromise = (async () => {
+    try {
+      await writer.write(new Uint8Array(bytes));
+      await writer.close();
+    } catch (err) {
+      if (!abortedForLimit) throw err;
+    }
+  })();
+
   const chunks: Uint8Array[] = [];
   let total = 0;
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (!value) continue;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      await reader.cancel();
-      throw new Error('Shared payload exceeds size limit');
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        abortedForLimit = true;
+        await reader.cancel();
+        await writer.abort().catch(() => {});
+        throw new Error('Shared payload exceeds size limit');
+      }
+      chunks.push(value);
     }
-    chunks.push(value);
+    await writePromise;
+  } catch (err) {
+    await writePromise.catch(() => {});
+    throw err;
   }
 
   const out = new Uint8Array(total);
