@@ -173,6 +173,17 @@ export default function App() {
     const letterEl = letterRef.current;
     if (!stageEl || !slotEl || !letterEl) return;
 
+    const topEl = document.querySelector('header.ce-top');
+    const barEl = document.getElementById('bar');
+    const topClearance = topEl
+      ? Math.ceil(topEl.getBoundingClientRect().height) + 12
+      : 64;
+    const estimatedBarReserve =
+      window.innerWidth <= 400 ? 104 : window.innerWidth <= 560 ? 78 : 72;
+    const bottomClearance = barEl
+      ? Math.ceil(barEl.getBoundingClientRect().height) + 24
+      : estimatedBarReserve;
+
     const slotRect = slotEl.getBoundingClientRect();
     const metrics = computeCardScaleMetrics({
       slotLeft: slotRect.left,
@@ -183,6 +194,8 @@ export default function App() {
       letterHeight: letterEl.offsetHeight,
       viewportWidth: window.innerWidth,
       viewportHeight: window.innerHeight,
+      topClearance,
+      bottomClearance,
     });
 
     stageEl.style.setProperty('--s', String(metrics.scale));
@@ -390,12 +403,15 @@ export default function App() {
   useEffect(() => {
     const prev = prevEnvelopeStateRef.current;
     prevEnvelopeStateRef.current = envelopeState;
+    if (envelopeState === 'reading') {
+      measureCard();
+    }
     if (prev === 'opening' && envelopeState === 'reading') {
       closeButtonRef.current?.focus({ preventScroll: true });
     } else if (prev === 'closing' && envelopeState === 'closed') {
       hitRef.current?.focus({ preventScroll: true });
     }
-  }, [envelopeState]);
+  }, [envelopeState, measureCard]);
 
   useEffect(() => {
     const audioEl = audioRef.current;

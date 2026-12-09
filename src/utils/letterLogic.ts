@@ -95,11 +95,13 @@ export interface SlotMetricsInput {
   letterHeight: number;
   viewportWidth: number;
   viewportHeight: number;
+  topClearance?: number;
+  bottomClearance?: number;
 }
 
 /**
  * Computes zoom scale and translation offsets so the opened card centers cleanly
- * inside the viewport above the floating bottom action bar.
+ * inside the viewport between the top header and floating bottom action bar.
  */
 export function computeCardScaleMetrics(input: SlotMetricsInput): CardScaleMetrics {
   const {
@@ -111,15 +113,18 @@ export function computeCardScaleMetrics(input: SlotMetricsInput): CardScaleMetri
     letterHeight,
     viewportWidth,
     viewportHeight,
+    topClearance = 64,
+    bottomClearance = 72,
   } = input;
 
   if (letterWidth <= 0 || letterHeight <= 0) {
     return { scale: 1.4, dx: 0, dy: 0 };
   }
 
+  const verticalReserve = Math.min(topClearance + bottomClearance, viewportHeight * 0.45);
   const rawScale = Math.min(
     (viewportWidth * 0.92) / letterWidth,
-    (viewportHeight - 136) / letterHeight,
+    (viewportHeight - verticalReserve) / letterHeight,
     2.4
   );
   const scale = Math.max(0.5, rawScale);
@@ -127,8 +132,10 @@ export function computeCardScaleMetrics(input: SlotMetricsInput): CardScaleMetri
   const originX = slotLeft + letterOffsetLeft + letterWidth / 2;
   const originY = slotTop + letterOffsetTop + letterHeight;
 
+  const availableCenterY =
+    topClearance + (viewportHeight - topClearance - bottomClearance) / 2;
   const dx = viewportWidth / 2 - originX;
-  const dy = viewportHeight / 2 - 22 + (scale * letterHeight) / 2 - originY;
+  const dy = availableCenterY + (scale * letterHeight) / 2 - originY;
 
   return {
     scale: Number(scale.toFixed(3)),

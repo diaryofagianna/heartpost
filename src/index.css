@@ -193,7 +193,8 @@
 .ce-brand {
   margin: 0;
   min-width: 0;
-  font: 400 clamp(1.35rem, 5.8vw, 2.75rem) / 1.05 "Marck Script", "Dancing Script", cursive;
+  padding-right: 4px;
+  font: 400 clamp(1.15rem, 4.7vw, 2.75rem) / 1.08 "Marck Script", "Dancing Script", cursive;
   color: var(--rib-solid);
   white-space: nowrap;
   overflow: hidden;
@@ -208,6 +209,7 @@
   align-items: center;
   justify-content: flex-end;
   flex-shrink: 0;
+  min-width: 0;
 }
 
 .ce-share-btn {
@@ -215,8 +217,11 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 44px;
-  padding: 0.35rem 0.85rem;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
 }
 
 .ce-share-label {
@@ -224,6 +229,14 @@
 }
 
 @media (min-width: 460px) {
+  .ce-share-btn {
+    width: auto;
+    height: auto;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.35rem 0.9rem;
+  }
+
   .ce-share-label {
     display: inline;
   }
@@ -232,13 +245,17 @@
 .ce-readonly-bar {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
+  max-width: 58vw;
 }
 
 .ce-readonly-label {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   color: #5b4539;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ce-exit-preview {
@@ -299,20 +316,28 @@
   cursor: default;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 459px) {
+  .ce-brand {
+    font-size: clamp(1.12rem, 4.7vw, 1.38rem);
+  }
+
   .ce-btn {
     padding: 0.3rem 0.85rem;
     font-size: 1rem;
   }
 
   .ce-share-btn {
+    width: 40px;
+    height: 40px;
     min-width: 40px;
     min-height: 40px;
-    padding: 0.28rem 0.62rem;
+    border-width: 2px;
+    padding: 0;
   }
 
   .ce-lang {
     min-height: 40px;
+    border-width: 2px;
     gap: 2px;
   }
 
@@ -322,23 +347,40 @@
     padding: 0 9px;
     font-size: 0.92rem;
   }
+
+  .ce-readonly-bar {
+    gap: 6px;
+    max-width: 52vw;
+  }
+
+  .ce-readonly-label {
+    font-size: 0.82rem;
+  }
+
+  .ce-exit-preview {
+    min-height: 34px;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.84rem;
+  }
 }
 
-@media (max-width: 340px) {
+@media (max-width: 350px) {
   .ce-top {
     gap: 6px;
     padding: calc(env(safe-area-inset-top, 0px) + 6px) max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px));
   }
 
   .ce-brand {
-    font-size: clamp(1.22rem, 6.2vw, 1.45rem);
+    font-size: clamp(1.06rem, 4.6vw, 1.24rem);
   }
 
   .ce-share-btn {
+    width: 36px;
+    height: 36px;
     min-width: 36px;
     min-height: 36px;
     border-width: 2px;
-    padding: 0.24rem 0.52rem;
+    padding: 0;
   }
 
   .ce-lang {
@@ -349,9 +391,9 @@
 
   .ce-lang button {
     min-height: 28px;
-    min-width: 34px;
-    padding: 0 8px;
-    font-size: 0.86rem;
+    min-width: 33px;
+    padding: 0 7px;
+    font-size: 0.84rem;
   }
 }
 
@@ -376,9 +418,11 @@
   position: relative;
   z-index: 3;
   margin: 0;
+  padding-inline: 12px;
   min-height: 1.4em;
   text-align: center;
-  font-size: 1.3rem;
+  text-wrap: balance;
+  font-size: clamp(1.08rem, 4.4vw, 1.3rem);
   color: var(--ink);
 }
 
@@ -1425,11 +1469,16 @@
 .ce-panel label {
   display: grid;
   gap: 4px;
+  min-width: 0;
   font-size: 1.05rem;
 }
 
 .ce-panel input,
 .ce-panel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   font: inherit;
   font-size: 16px;
   padding: 9px 11px;
@@ -1541,12 +1590,12 @@
 .ce-share-grid {
   display: grid;
   gap: 16px;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 740px) {
   .ce-share-grid {
-    grid-template-columns: 1.12fr 0.88fr;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     align-items: start;
   }
 }
@@ -1554,6 +1603,7 @@
 .ce-share-form {
   display: grid;
   gap: 10px;
+  min-width: 0;
 }
 
 .ce-share-form-actions {
@@ -1591,11 +1641,13 @@
 .ce-share-side {
   display: grid;
   gap: 12px;
+  min-width: 0;
 }
 
 .ce-share-box {
   display: grid;
   gap: 8px;
+  min-width: 0;
   padding: 14px;
   border: 1.5px dashed #b99978;
   border-radius: 12px;
@@ -1612,13 +1664,15 @@
 
 .ce-share-link-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: stretch;
+  min-width: 0;
 }
 
 .ce-share-link-row input {
-  min-width: 0;
-  flex: 1;
+  min-width: 140px;
+  flex: 1 1 160px;
   font-size: 0.92rem;
 }
 
@@ -1629,8 +1683,9 @@
 
 .ce-qr-img,
 .ce-qr-placeholder {
-  width: 176px;
-  height: 176px;
+  width: min(176px, 100%);
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 10px;
   border: 1.5px solid #dfcba8;
   background: #fff8e8;
@@ -1647,6 +1702,30 @@
   font-size: 0.96rem;
   min-height: 40px;
   padding: 0.3rem 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .ce-sheet {
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+
+  .ce-panel {
+    max-height: calc(100dvh - 20px);
+    padding: 16px;
+  }
+
+  .ce-share-panel {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .ce-share-box {
+    padding: 12px;
+  }
+
+  .ce-share-link-row .ce-btn {
+    flex: 1 0 auto;
+  }
 }
 
 html:lang(vi) body {
@@ -1895,6 +1974,33 @@ html:lang(vi) .ce-panel h2 {
 .ce-bar .ce-btn:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+@media (max-width: 520px) {
+  .ce-bar {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    gap: 6px;
+    max-width: calc(100vw - 16px);
+  }
+
+  .ce-bar .ce-btn {
+    min-height: 40px;
+    padding: 0.28rem 0.72rem;
+    font-size: 0.94rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .ce-bar {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    gap: 5px;
+  }
+
+  .ce-bar .ce-btn {
+    min-height: 36px;
+    padding: 0.22rem 0.6rem;
+    font-size: 0.86rem;
+  }
 }
 
 @media (forced-colors: active) {
