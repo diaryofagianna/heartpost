@@ -296,6 +296,7 @@ test('downloads the QR code as a valid PNG when native file sharing is unavailab
     });
   });
   await page.reload();
+  await page.getByRole('button', { name: 'Tiếng Việt (VN)' }).click();
 
   await page.getByRole('button', { name: /Chia sẻ/i }).click();
   const dialog = page.getByRole('dialog');
@@ -306,7 +307,7 @@ test('downloads the QR code as a valid PNG when native file sharing is unavailab
   await dialog.getByRole('button', { name: 'Tải mã QR' }).click();
   const download = await downloadPromise;
 
-  expect(download.suggestedFilename()).toBe('heartpost-qr-ru.png');
+  expect(download.suggestedFilename()).toBe('heartpost-qr-vi.png');
   const downloadPath = await download.path();
   expect(downloadPath).toBeTruthy();
 
@@ -342,14 +343,15 @@ test('uses native file sharing to make the QR image saveable on mobile browsers'
     });
   });
   await page.reload();
+  await page.getByRole('button', { name: 'Tiếng Việt (VN)' }).click();
 
   await page.getByRole('button', { name: /Chia sẻ/i }).click();
   const dialog = page.getByRole('dialog');
   await expect(
-    dialog.getByRole('img', { name: 'QR-код открытки' })
+    dialog.getByRole('img', { name: 'Mã QR mở thiệp' })
   ).toBeVisible();
 
-  await dialog.getByRole('button', { name: 'Скачать QR' }).click();
+  await dialog.getByRole('button', { name: 'Tải mã QR' }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -360,7 +362,7 @@ test('uses native file sharing to make the QR image saveable on mobile browsers'
       )
     )
     .toMatchObject({
-      name: 'heartpost-qr-ru.png',
+      name: 'heartpost-qr-vi.png',
       type: 'image/png',
     });
   const sharedQr = await page.evaluate(
