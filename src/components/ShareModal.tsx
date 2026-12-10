@@ -21,6 +21,27 @@ import {
   isSameAsSampleLetter,
 } from '../utils/shareLogic';
 
+function qrDataUrlToBlob(dataUrl: string): Blob {
+  const match = /^data:image\/png;base64,([a-z\d+/=]+)$/i.exec(dataUrl);
+  if (!match) throw new Error('Invalid QR code image data');
+
+  const binary = window.atob(match[1]);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return new Blob([bytes], { type: 'image/png' });
+}
+
+function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    error.name === 'AbortError'
+  );
+}
+
 interface ShareModalProps {
   open: boolean;
   lang: Lang;
