@@ -189,15 +189,46 @@ export function ShareModal({
     }
   };
 
-  const handleDownloadQr = () => {
+  const handleDownloadQr = async () => {
     if (!qrDataUrl) return;
-    const link = document.createElement('a');
-    link.href = qrDataUrl;
-    link.download = `heartpost-qr-${lang}.png`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    onAnnounce(copy.qrDownloadedStatus);
+
+    try {
+      const fileName = `heartpost-qr-${lang}.png`;
+      const qrBlob = qrDataUrlToBlob(qrDataUrl);
+      const qrFile = new File([qrBlob], fileName, { type: 'image/png' });
+
+      // iOS Safari and other file-sharing browsers can save the image through
+      // the native share sheet (for example, Share > Save Image).
+      if (
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function'
+      ) {
+        try {
+          if (navigator.canShare({ files: [qrFile] })) {
+            await navigator.share({ title: copy.qrTitle, files: [qrFile] });
+            onAnnounce(copy.qrSharedStatus);
+            return;
+          }
+        } catch (error) {
+          if (isAbortError(error)) return;
+          // If native sharing fails, fall through to the regular PNG download.
+        }
+      }
+
+      // Blob URLs are more reliable than downloading a data: URL directly.
+      const objectUrl = URL.createObjectURL(qrBlob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = fileName;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+      onAnnounce(copy.qrDownloadedStatus);
+    } catch {
+      onAnnounce(copy.qrDownloadFailedStatus);
+    }
   };
 
   const handleApply = () => {
@@ -399,6 +430,7 @@ export function ShareModal({
                 <Download size={15} aria-hidden="true" />
                 <span>{copy.downloadQr}</span>
               </button>
+              <p className="ce-art-hint">{copy.qrSaveHint}</p>
             </div>
 
             <div className="ce-share-box">
