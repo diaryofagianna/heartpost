@@ -77,7 +77,10 @@ export interface UiCopy {
   qrTitle: string;
   qrCaption: string;
   downloadQr: string;
+  qrSaveHint: string;
   qrDownloadedStatus: string;
+  qrSharedStatus: string;
+  qrDownloadFailedStatus: string;
   socialTitle: string;
   nativeShare: string;
   applyDraft: string;

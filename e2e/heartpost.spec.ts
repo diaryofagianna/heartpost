@@ -282,6 +282,98 @@ test('runs animations and magic wand cursor under normal motion preferences and 
   await expect(page.locator('.ce-tw-caret')).toHaveCount(0);
 });
 
+test('downloads the QR code as a valid PNG when native file sharing is unavailable', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: () => false,
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: undefined,
+    });
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Tiếng Việt (VN)' }).click();
+
+  await page.getByRole('button', { name: /Chia sẻ/i }).click();
+  const dialog = page.getByRole('dialog');
+  const qrImage = dialog.getByRole('img', { name: 'Mã QR mở thiệp' });
+  await expect(qrImage).toHaveAttribute('src', /^data:image\/png;base64,/);
+
+  const downloadPromise = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Tải mã QR' }).click();
+  const download = await downloadPromise;
+
+  expect(download.suggestedFilename()).toBe('heartpost-qr-vi.png');
+  const downloadPath = await download.path();
+  expect(downloadPath).toBeTruthy();
+
+  const { readFile, stat } = await import('node:fs/promises');
+  const fileStats = await stat(downloadPath!);
+  expect(fileStats.size).toBeGreaterThan(1_000);
+  const png = await readFile(downloadPath!);
+  expect(png.subarray(0, 8)).toEqual(
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  );
+});
+
+test('uses native file sharing to make the QR image saveable on mobile browsers', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', {
+      configurable: true,
+      value: (data: ShareData) => Boolean(data.files?.length),
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (data: ShareData) => {
+        const file = data.files?.[0];
+        (window as Window & {
+          __sharedQr?: { name: string; type: string; size: number };
+        }).__sharedQr = {
+          name: file?.name ?? '',
+          type: file?.type ?? '',
+          size: file?.size ?? 0,
+        };
+      },
+    });
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Tiếng Việt (VN)' }).click();
+
+  await page.getByRole('button', { name: /Chia sẻ/i }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByRole('img', { name: 'Mã QR mở thiệp' })
+  ).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Tải mã QR' }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as Window & {
+            __sharedQr?: { name: string; type: string; size: number };
+          }).__sharedQr ?? null
+      )
+    )
+    .toMatchObject({
+      name: 'heartpost-qr-vi.png',
+      type: 'image/png',
+    });
+  const sharedQr = await page.evaluate(
+    () =>
+      (window as Window & {
+        __sharedQr?: { name: string; type: string; size: number };
+      }).__sharedQr
+  );
+  expect(sharedQr?.size).toBeGreaterThan(1_000);
+});
+
 test('creates a private share link with QR code and opens in recipient read-only mode', async ({
   page,
 }) => {
